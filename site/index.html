@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>JARVIS AI v2.11.0 — Live Cloud Assistant &amp; Neo-HUD Demo</title>
+  <script src="https://js.puter.com/v2/" defer></script>
   <style>
     :root {
       --bg: #05090e;
@@ -207,7 +208,7 @@
       <div class="controls-row">
         <label for="providerSelect" class="sub" style="margin:0;">Cloud Engine:</label>
         <select id="providerSelect" onchange="onProviderChange()">
-          <option value="pollinations">Pollinations Cloud (Free · No API Key)</option>
+          <option value="puter">Puter Cloud AI (Free · No API Key · gpt-4o-mini)</option>
           <option value="gemini">Google Gemini API (BYO Key · gemini-2.0-flash)</option>
           <option value="groq">Groq Cloud (BYO Key · llama-3.3-70b-versatile)</option>
           <option value="openai">OpenAI API (BYO Key · gpt-4o-mini)</option>
@@ -295,7 +296,7 @@
           <tr><td>Tier 2</td><td><code>qwen2.5-coder:7b</code></td><td>4.7 GB</td><td>Code generation, refactoring, debugging at 7B memory footprint.</td></tr>
           <tr><td>Tier 3</td><td><code>gemma4:12b</code></td><td>7.7 GB</td><td>Deep multi-source synthesis when depth justifies swapping models.</td></tr>
           <tr><td>Tier 4</td><td><code>nomic-embed-text:latest</code></td><td>274 MB</td><td>Local SQLite semantic vector embeddings and retrieval.</td></tr>
-          <tr><td>Cloud Web</td><td>Pollinations / Gemini / Groq / OpenAI / OpenRouter</td><td>0 MB local</td><td>Live browser cloud inference so anyone can test JARVIS online instantly.</td></tr>
+          <tr><td>Cloud Web</td><td>Puter.js / Gemini / Groq / OpenAI / OpenRouter</td><td>0 MB local</td><td>Live browser cloud inference so anyone can test JARVIS online instantly.</td></tr>
         </tbody>
       </table>
     </div>
@@ -321,7 +322,7 @@
     </div>
 
     <div class="note">
-      <strong>Hybrid Cloud + Local-First Note:</strong> The Live Cloud Console above runs online in your browser using a real cloud LLM endpoint (defaulting to keyless Pollinations Cloud, with optional BYO Gemini/Groq/OpenAI/OpenRouter keys stored only in your browser). The full desktop assistant with offline Ollama models, local <code>faster-whisper</code> STT, macOS vision/app control, and Electron <code>JARVIS.app</code> runs locally on macOS via <code>app/start_jarvis.command</code>.
+      <strong>Hybrid Cloud + Local-First Note:</strong> The Live Cloud Console above runs online in your browser using a real cloud LLM endpoint (defaulting to keyless Puter Cloud AI, with optional BYO Gemini/Groq/OpenAI/OpenRouter keys stored only in your browser). The full desktop assistant with offline Ollama models, local <code>faster-whisper</code> STT, macOS vision/app control, and Electron <code>JARVIS.app</code> runs locally on macOS via <code>app/start_jarvis.command</code>.
     </div>
 
     <footer>
@@ -391,9 +392,9 @@
       const p = document.getElementById("providerSelect").value;
       const bar = document.getElementById("keyBar");
       const inp = document.getElementById("apiKeyInput");
-      if (p === "pollinations") {
+      if (p === "puter") {
         bar.classList.remove("show");
-        setStatus("Ready · Cloud Live (No Key)", "ok");
+        setStatus("Ready · Puter Cloud (No Key)", "ok");
       } else {
         bar.classList.add("show");
         const saved = localStorage.getItem(storageKeyName(p)) || "";
@@ -511,28 +512,15 @@
       const provider = document.getElementById("providerSelect").value;
       const messages = [{ role: "system", content: SYSTEM_PROMPT }, ...chatHistory.slice(-6), { role: "user", content: userText }];
 
-      if (provider === "pollinations") {
-        // Primary: OpenAI-compatible POST endpoint
-        try {
-          const resp = await fetch("https://text.pollinations.ai/openai", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ model: "openai", messages, temperature: 0.6 })
-          });
-          if (resp.ok) {
-            const data = await resp.json();
-            const content = data?.choices?.[0]?.message?.content;
-            if (content) return { text: content.trim(), engine: "Pollinations Cloud", model: data.model || "openai" };
-          }
-        } catch (_) {}
-
-        // Fallback: simple GET endpoint on Pollinations
-        const prompt = `${SYSTEM_PROMPT}\n\nUser: ${userText}\nJARVIS:`;
-        const resp2 = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`);
-        if (!resp2.ok) throw new Error(`Pollinations returned HTTP ${resp2.status}`);
-        const text2 = await resp2.text();
-        if (!text2.trim()) throw new Error("Empty response from Pollinations Cloud");
-        return { text: text2.trim(), engine: "Pollinations Cloud", model: "default" };
+      if (provider === "puter") {
+        if (!window.puter || !window.puter.ai || !window.puter.ai.chat) {
+          throw new Error("Puter Cloud SDK is still loading or blocked by an extension.");
+        }
+        const promptWithSystem = `${SYSTEM_PROMPT}\n\nConversation:\n${messages.slice(1).map(m => `${m.role === "user" ? "User" : "JARVIS"}: ${m.content}`).join("\n")}\nJARVIS:`;
+        const resp = await window.puter.ai.chat(promptWithSystem, { model: "gpt-4o-mini" });
+        const content = typeof resp === "string" ? resp : (resp?.message?.content || resp?.text || JSON.stringify(resp));
+        if (!content || !String(content).trim()) throw new Error("Empty response from Puter Cloud AI");
+        return { text: String(content).trim(), engine: "Puter Cloud AI", model: "gpt-4o-mini" };
       }
 
       const key = (document.getElementById("apiKeyInput").value.trim() || localStorage.getItem(storageKeyName(provider)) || "");
