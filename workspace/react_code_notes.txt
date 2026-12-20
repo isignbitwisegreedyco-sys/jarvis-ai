@@ -1,0 +1,35 @@
+React is a JavaScript library for building user interfaces. It is maintained by Facebook and a community of individual developers and companies. React allows you to describe the structure of your application using a declarative approach, making it easier to reason about and test your code. Here are some basic code examples:
+
+1. Creating a simple React component:
+```javascript
+import React from 'react';
+
+function App() {
+  return (
+    <div>
+      <h1>Hello, world!</h1>
+    </div>
+  );
+}
+
+export default App;
+```
+
+2. Using state in a component:
+```javascript
+import React, { useState } from 'react';
+
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div>
+      <p>You clicked {count} times</p>
+      <button onClick={() => setCount(count + 1)}>
+        Click me
+      </button>
+    </div>
+  );
+}
+
+export default Counter;

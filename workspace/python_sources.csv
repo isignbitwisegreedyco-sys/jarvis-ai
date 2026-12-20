@@ -1,0 +1,35 @@
+### Latest Python Release Report
+
+#### Overview
+
+Python is a general-purpose programming language that was conceived in the late 1980s and implemented in December 1989 by Guido van Rossum at CWI in the Netherlands. The language's implementation was completed in 1991, and Python 2.0 was released in October 2000 with many major new features.
+
+#### Latest Stable Release
+
+As of October 2026, the latest stable release of Python is 3.15.3. Python 3.15 was released on December 8, 2026, and currently receives full bug-fix and security updates. [3]
+
+#### Other Releases
+
+Releases of Python 3 up through 3.12 include the 2to3 utility, which automates the translation of Python 2 code to Python 3. [11] As of October 2026, Python 3.14—released in October 2025—will continue to receive bug-fixes until October 2027.
+
+#### Tools for Visual Studio
+
+Python Tools for Visual Studio (PTVS) is a free and open-source plug-in for versions of Visual Studio up to VS 2015, providing support for programming in Python. It supports IntelliSense, debugging, profiling, MPI cluster debugging, and more. [1]
+
+#### Python Imaging Library
+
+Python Imaging Library (PIL) is a free and open-source additional library for the Python programming language that adds support for opening, manipulating, and saving many different image file formats. The latest version of PIL is 1.1.7, was released in September 2009 and supports Python 1.5.2–2.7. [2]
+
+### ## Sources
+
+* [1] Wikipedia. (n.d.). Python (programming language). https://en.wikipedia.org/wiki/Python_(programming_language)
+* [2] Wikipedia. (n.d.). History of Python. https://en.wikipedia.org/wiki/History_of_Python
+* [3] Wikipedia. (n.d.). Python Tools for Visual Studio. https://en.wikipedia.org/wiki/Python_Tools_for_Visual_Studio
+* [4] Wikipedia. (n.d.). Python Imaging Library. https://en.wikipedia.org/wiki/Python_Imaging_Library
+* [5] Wikipedia. (n.d.). Pillow. https://en.wikipedia.org/wiki/Pillow
+* [6] https://en.wikipedia.org/wiki/Python_(programming_language)
+* [7] https://en.wikipedia.org/wiki/Python_(programming_language)
+* [8] https://en.wikipedia.org/wiki/Python_(programming_language)
+* [9] https://en.wikipedia.org/wiki/Python_(programming_language)
+* [10] https://en.wikipedia.org/wiki/Python_(programming_language)
+* [11] https://en.wikipedia.org/wiki/Python_(programming_language)

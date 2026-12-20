@@ -1,0 +1,16 @@
+JARVIS AI — Installed Local Models Manifest
+Generated: Sat Dec 19 01:17:25 IST 2026
+
+NAME                       ID              SIZE      MODIFIED       
+qwen2.5-coder:7b           dae161e27b0e    4.7 GB    12 minutes ago    
+qwen2.5:7b-instruct        845dbda0ea48    4.7 GB    14 minutes ago    
+nomic-embed-text:latest    0a109f422b47    274 MB    16 minutes ago    
+llama3.2:latest            a80c4f17acd5    2.0 GB    19 hours ago      
+gemma4:12b                 c7597fc90b86    7.7 GB    2 days ago        
+
+Model Role Mapping:
+  Planner / Orchestrator : qwen2.5:7b-instruct
+  Coding / Developer     : qwen2.5-coder:7b
+  Synthesis / Reasoning  : gemma4:12b
+  Semantic Embeddings    : nomic-embed-text:latest
+  Fast Fallback          : llama3.2:latest

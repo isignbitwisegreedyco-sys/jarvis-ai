@@ -1,0 +1,53 @@
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Local AI model weights (~18 GB)
+models/ollama/
+*.gguf
+*.bin
+*.safetensors
+
+# Python environments & caches
+.venv/
+.venv311/
+**/venv/
+**/__pycache__/
+**/*.py[cod]
+*.pytest_cache/
+.mypy_cache/
+
+# Node / Electron build artifacts
+node_modules/
+**/node_modules/
+app/desktop/dist/
+app/desktop/release/
+*.dmg
+*.zip
+*.app/
+
+# Runtime workspace, databases, audio cache & logs
+workspace/jarvis_memory.db*
+workspace/jarvis_shortcuts.db*
+workspace/tts_cache/
+workspace/*.log
+workspace/*.pdf
+workspace/*.docx
+workspace/*.xlsx
+workspace/*.pptx
+app/backend/jarvis_tracker.db*
+jarvis-local-assistant/data/*.db*
+jarvis-local-assistant/logs/
+jarvis-local-assistant/backups/
+*.log
+
+# macOS & editor clutter
+.DS_Store
+**/.DS_Store
+*.swp
+*.save
+workspace/*.pid

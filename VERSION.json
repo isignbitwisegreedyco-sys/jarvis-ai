@@ -1,0 +1,143 @@
+{
+  "name": "JARVIS AI",
+  "version": "2.11.0",
+  "build": "20261219.12",
+  "released_at": "2026-12-19T17:30:38+05:30",
+  "main_folder": "/Users/ankush/Downloads/JARVIS AI",
+  "active_models": {
+    "planner": "qwen2.5:7b-instruct",
+    "coding": "qwen2.5-coder:7b",
+    "synthesis": "gemma4:12b",
+    "embedding": "nomic-embed-text"
+  },
+  "fast_mode": true,
+  "history": [
+    {
+      "version": "2.11.0",
+      "build": "20261219.12",
+      "date": "2026-12-19",
+      "title": "Milestone 1: Fast Voice Conversation Engine",
+      "changes": [
+        "Added sustained-RMS voice barge-in in VoiceAssistantBar.jsx (BARGE_IN_RMS_THRESHOLD=0.045, 180ms hold, 450ms echo-onset guard) so speaking over JARVIS immediately interrupts TTS, cancels queued sentences, and records the new utterance.",
+        "Added sentence-by-sentence streaming TTS queue in main.jsx fed from SSE delta tokens (English and Devanagari sentence boundaries) with immediate cancellation on barge-in or manual interrupt.",
+        "Added inline Hindi/English/Hinglish continuation detection in app.py ('Explain it in Hindi.', 'in Hindi', 'in English', etc.), refined greeting reflex to 'Hello! How can I help you?', raised fast-stream chat limit to 18 words with 6-turn history, and emitted spoken_reply/language/latency_ms in SSE final payloads.",
+        "Switched faster-whisper STT decoding in voice_agent.py from beam_size=5/best_of=5 to greedy decoding (beam_size=1/best_of=1) for faster live voice turnaround."
+      ]
+    },
+    {
+      "version": "2.10.0",
+      "build": "20261219.11",
+      "date": "2026-12-19",
+      "title": "Live Persistent Neo-HUD Console & Telemetry",
+      "changes": [
+        "Added always-visible NeoHudStrip Arc Ring header with live clock, version pill, model/fast-mode/cloud badges, active agent status, and last latency_ms.",
+        "Added persistent right-hand NeoHudPanel rail (HUD, Agents, System tabs) wired live to /health, /api/version, /api/system/status, /api/voice/status, /api/agents/status, /api/skills, /api/admin/shortcuts, and /api/self/diagnose.",
+        "Added fetchAdminShortcuts() and fetchBenchmark() helpers in app/desktop/src/api.js and extended checkBackendHealth() with version, build, fastMode, cloudConfigured, and modelRoles.",
+        "Appended responsive dark-cyan Neo-HUD Arc Ring and telemetry console styling in app/desktop/src/style.css."
+      ]
+    },
+    {
+      "version": "2.9.0",
+      "build": "20261219.10",
+      "date": "2026-12-19",
+      "title": "J.A.R.V.I.S Neo-HUD Dark Cyan Arc-Ring Interface",
+      "changes": [
+        "Applied obsidian-noir dark cyan Neo-HUD theme, glowing animated Arc Ring centerpiece, and cyan command composer in style.css."
+      ]
+    },
+    {
+      "version": "2.8.0",
+      "build": "20261219.8",
+      "date": "2026-12-19",
+      "title": "Voice Latency Telemetry & Explicit Cloud/Local/Balanced Mode Settings",
+      "changes": [
+        "Added jarvis-local-assistant/backend/monitoring/voice_latency.py (VoiceLatencyTracker) to measure mic, speech-end, STT, LLM first-token, TTS first-audio, and playback timestamps.",
+        "Added jarvis-local-assistant/backend/config/voice_settings.py (VoiceSettings) enforcing explicit cloud / local / balanced provider routing with optional fallback.",
+        "Verified architecture scan, VoiceLatencyTracker report formatting, VoiceSettings routing checks, and 7/7 architecture unit tests."
+      ]
+    },
+    {
+      "version": "2.7.0",
+      "build": "20261219.7",
+      "date": "2026-12-19",
+      "title": "Admin Master Router, Bilingual Auto-Voice, Live Streaming & Parallel Agent Sync",
+      "changes": [
+        "Added app/backend/admin_router.py: pre-LLM compound command splitter, real skill-ID alignment across 15 agent mappings, SQLite self-learning shortcut cache (workspace/jarvis_shortcuts.db), and strict destructive-action safety gate.",
+        "Exposed GET /api/admin/shortcuts and POST /api/admin/match-skills endpoints and wired instant parallel dispatch under AGENT_SEMAPHORE(8).",
+        "Added instant pre-LLM reflexes (<35 ms) for greetings, identity, thanks, language switch commands, and latency complaints.",
+        "Added ~60-token fast chat path (ask_fast_chat) and live token-by-token SSE streaming (event: delta) in app/backend/app.py, api.js, and main.jsx.",
+        "Fixed bilingual voice matching: removed forced-Hindi override on voice mode; auto-matches English, Hindi, and Hinglish while keeping UI text in English, plus instant voice language switch commands.",
+        "Upgraded voice speed: 500 ms silence commit, 350 ms echo cooldown, +12% Edge TTS rate, 205 macOS say rate, and persistent workspace/tts_cache/ MP3 phrase cache.",
+        "Parallelized independent multi-agent tasks (only holding document/file write tasks behind research synthesis), added _DEFAULT_AGENT_SKILLS fallback, and rendered live active-agent pills in the command box and pending bubble.",
+        "Added live latency_ms badges on completed chat replies, created app/bump_version.py for append-only version history updates, and rebuilt/codesigned JARVIS.app (CODESIGN OK)."
+      ]
+    },
+    {
+      "version": "2.6.0",
+      "build": "20261219.6",
+      "date": "2026-12-19",
+      "title": "Modular 12-System Architecture & Routing Alignment",
+      "changes": [
+        "Added modular jarvis-local-assistant/ backend with FastAPI routers (api/), central orchestrator (core/), voice (voice/), intelligence (intelligence/), automation (automation/), research (research/), memory (memory/), security (security/), and unit tests (tests/).",
+        "Aligned comparison-vs-coding routing in both jarvis-local-assistant/backend/core/intent_router.py and app/backend/app.py so prompts like 'analyze and compare React vs Vue' stay on qwen2.5:7b-instruct in fast_mode.",
+        "Added .env, .env.example, requirements.txt, and frontend/data/logs/backups directories inside jarvis-local-assistant/.",
+        "Verified 6/6 architecture unit tests pass and updated ROADMAP_STATUS.md and README_JARVIS_AI.md."
+      ]
+    },
+    {
+      "version": "2.5.0",
+      "build": "20261219.5",
+      "date": "2026-12-19",
+      "title": "Rapid Response Mode, Always-Awake Voice & Hybrid Cloud Ready",
+      "changes": [
+        "Enabled Always-Awake mode by default in VoiceAssistantBar.jsx with faster 850ms silence commit for instant Iron Man-style voice responses.",
+        "Added fast_mode routing in jarvis_config.json & app.py to keep responses on warm qwen2.5:7b-instruct without slow 12 GB RAM model swaps on 16 GB M1.",
+        "Tuned Ollama num_predict for snappier replies while preserving full multi-agent tool execution.",
+        "Added zero-dependency cloud_brain.py + .env.example for optional hybrid cloud reasoning with automatic offline Ollama fallback."
+      ]
+    },
+    {
+      "version": "2.4.0",
+      "build": "20261219.4",
+      "date": "2026-12-19",
+      "title": "Version Tracking & Enhanced Remote Web-Task Agent",
+      "changes": [
+        "Added VERSION.json, CHANGELOG.md, GET /api/version, and live version badge in Settings UI.",
+        "Upgraded remote_agent.py with browse/search -> text scan/extract -> answer/solve -> approval-gated form fill/submit planning knowledge.",
+        "Added extract_text_fields() and build_form_fill_plan() helpers to map scraped questions/fields to verified answers safely."
+      ]
+    },
+    {
+      "version": "2.3.0",
+      "build": "20261219.3",
+      "date": "2026-12-19",
+      "title": "Launcher & Self-Diagnostic Fixes",
+      "changes": [
+        "Updated start_jarvis.command to use .venv311/bin/python -m uvicorn with direct JARVIS.app binary launch fallback.",
+        "Verified all 5 self-diagnostic checks healthy (syntax, config, SQLite, Ollama, voice engine)."
+      ]
+    },
+    {
+      "version": "2.2.0",
+      "build": "20261219.2",
+      "date": "2026-12-19",
+      "title": "Cleanup, Model Alignment & UI Filtering",
+      "changes": [
+        "Added central app/backend/paths.py and refactored 17 backend modules to resolve exclusively to JARVIS AI.",
+        "Aligned synthesis_agent.py to gemma4:12b and tracker.py to qwen2.5:7b-instruct.",
+        "Filtered SettingsPanel.jsx model dropdowns to active updated models only.",
+        "Removed duplicate backup folders, .DS_Store files, __pycache__, and workspace test clutter."
+      ]
+    },
+    {
+      "version": "2.1.0",
+      "build": "20261219.1",
+      "date": "2026-12-19",
+      "title": "Single Self-Contained JARVIS AI Bundle",
+      "changes": [
+        "Consolidated app, workspace, docs, and 5 local Ollama models inside /Users/ankush/Downloads/JARVIS AI.",
+        "Rebuilt and signed arm64 macOS Electron bundle (JARVIS.app) pointing to JARVIS AI/app/backend."
+      ]
+    }
+  ]
+}

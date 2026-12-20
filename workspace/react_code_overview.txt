@@ -1,0 +1,15 @@
+React is a JavaScript library for building user interfaces. It is maintained by Facebook and a community of individual developers and companies. React allows you to describe the structure of your application using components, which can be reused throughout your app. Here's a simple example of a React component:
+
+```javascript
+import React from 'react';
+
+function App() {
+  return (
+    <div>
+      <h1>Hello, World!</h1>
+    </div>
+  );
+}
+
+export default App;
+```

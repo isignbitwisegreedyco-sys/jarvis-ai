@@ -1,0 +1,23 @@
+{
+  "browser": "Microsoft Edge",
+  "wake_word": "hey jarvis",
+  "require_wake_word": false,
+  "stt_language": "auto",
+  "silence_seconds": 0.6,
+  "links": {
+    "my_github": "https://github.com/isignbitwisegreedyco-sys",
+    "my_linkedin": "https://linkedin.com/in/isignbitwisegreedy007",
+    "my_portfolio": ""
+  },
+  "profile": {
+    "role": "front end developer react",
+    "level": "fresher",
+    "location": "Kanpur"
+  },
+  "model": "qwen2.5:7b-instruct",
+  "coding_model": "qwen2.5-coder:7b",
+  "synthesis_model": "gemma4:12b",
+  "embedding_model": "nomic-embed-text",
+  "fast_mode": true,
+  "always_awake": true
+}

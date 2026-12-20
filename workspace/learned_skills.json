@@ -1,0 +1,31 @@
+{
+  "interactive_chat": {
+    "id": "interactive_chat",
+    "label": "Interactive Chat",
+    "agent": "browser",
+    "display_agent": "Developer Agent",
+    "description": "Skill for engaging in friendly conversations and answering general questions.",
+    "context_access": [
+      "filename",
+      "content",
+      "prompt",
+      "query",
+      "url",
+      "topic",
+      "language"
+    ],
+    "can_delegate_to": [
+      "developer",
+      "research",
+      "document",
+      "file"
+    ],
+    "keywords": [
+      "conversation",
+      "chat",
+      "questions"
+    ],
+    "source_url": null,
+    "learned": true
+  }
+}
