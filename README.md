@@ -31,7 +31,7 @@ This project was **coded and developed with Codex**, combining iterative archite
 | `app/bump_version.py` | Append-only version & changelog helper updating `VERSION.json` and `CHANGELOG.md`. |
 | `jarvis-local-assistant/` | Modular 12-system backend architecture with unit tests (`backend/tests/test_architecture.py`), `VoiceLatencyTracker`, and `VoiceSettings`. |
 | `models/MODELS_MANIFEST.txt` | Local Ollama model manifest (actual ~18 GB model weights under `models/ollama/` are gitignored). |
-| `docs/` | Project status and roadmap documentation (`JARVIS_Project_Status_and_Roadmap.docx`). |
+| `docs/` | Project status, roadmap (`JARVIS_Project_Status_and_Roadmap.docx`), and full [history & architecture guide](docs/PROJECT_HISTORY_AND_ARCHITECTURE.md). |
 | `VERSION.json` | Structured version metadata and full release history (`v2.1.0` → `v2.11.0`). |
 | `CHANGELOG.md` | Release notes and milestone history. |
 | `ROADMAP_STATUS.md` | 10-stage implementation checklist. |
