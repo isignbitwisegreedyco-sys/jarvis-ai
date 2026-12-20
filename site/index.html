@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JARVIS AI v2.11.0 — Neo-HUD Live Demo</title>
+  <style>
+    :root {
+      --bg: #05090e;
+      --panel: rgba(9, 19, 28, 0.86);
+      --border: rgba(34, 211, 238, 0.24);
+      --cyan: #22d3ee;
+      --cyan-soft: rgba(34, 211, 238, 0.14);
+      --text: #e6f6ff;
+      --muted: #8fb0c2;
+      --ok: #34d399;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(34, 211, 238, 0.14), transparent 36%),
+        radial-gradient(circle at 82% 8%, rgba(56, 189, 248, 0.10), transparent 32%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 20px; padding: 22px 26px; border: 1px solid var(--border);
+      background: var(--panel); border-radius: 18px;
+      box-shadow: 0 0 36px rgba(34, 211, 238, 0.08);
+    }
+    .brand { display: flex; align-items: center; gap: 18px; }
+    .arc {
+      width: 64px; height: 64px; border-radius: 50%; position: relative; flex-shrink: 0;
+      background: radial-gradient(circle, rgba(34,211,238,0.28) 0%, rgba(34,211,238,0.06) 52%, transparent 70%);
+      border: 2px solid var(--cyan);
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.45), inset 0 0 14px rgba(34, 211, 238, 0.35);
+      display: grid; place-items: center;
+    }
+    .arc::after {
+      content: ""; width: 42px; height: 42px; border-radius: 50%;
+      border: 2px dashed rgba(34, 211, 238, 0.8);
+      animation: spin 12s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    h1 { margin: 0; font-size: 1.65rem; letter-spacing: 0.06em; }
+    .sub { color: var(--muted); font-size: 0.92rem; margin-top: 3px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge {
+      font-size: 0.78rem; padding: 5px 11px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--cyan-soft); color: var(--cyan);
+      white-space: nowrap;
+    }
+    .badge.ok { border-color: rgba(52, 211, 153, 0.4); background: rgba(52, 211, 153, 0.12); color: var(--ok); }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .btn {
+      text-decoration: none; font-size: 0.88rem; font-weight: 600;
+      padding: 9px 15px; border-radius: 10px; border: 1px solid var(--border);
+      color: var(--text); background: rgba(15, 31, 44, 0.85); transition: 0.15s;
+    }
+    .btn.primary { background: rgba(34, 211, 238, 0.18); border-color: var(--cyan); color: #d8fbff; }
+    .btn:hover { transform: translateY(-1px); border-color: var(--cyan); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-top: 24px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px 20px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 1.05rem; color: var(--cyan); }
+    .sim { margin-top: 24px; }
+    .sim-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    input[type="text"] {
+      flex: 1 1 280px; background: #07131d; color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; font-size: 0.95rem;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--cyan); }
+    button {
+      cursor: pointer; font-weight: 600; font-size: 0.9rem;
+      padding: 10px 16px; border-radius: 10px; border: 1px solid var(--cyan);
+      background: rgba(34, 211, 238, 0.2); color: var(--text);
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .chip {
+      cursor: pointer; font-size: 0.8rem; padding: 5px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: #081520; color: var(--muted);
+    }
+    .chip:hover { color: var(--cyan); border-color: var(--cyan); }
+    .result-box {
+      border: 1px solid var(--border); background: #061019; border-radius: 12px; padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.86rem;
+    }
+    .kv { display: grid; grid-template-columns: 150px 1fr; gap: 6px 12px; }
+    .k { color: var(--muted); }
+    .v { color: var(--text); }
+    .kpi { font-size: 1.5rem; font-weight: 700; color: var(--ok); }
+    .kpi-label { font-size: 0.82rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid rgba(34,211,238,0.12); vertical-align: top; }
+    th { color: var(--cyan); font-weight: 600; }
+    .note {
+      margin-top: 22px; padding: 14px 16px; border-radius: 12px;
+      border: 1px solid rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.08);
+      color: #fde68a; font-size: 0.88rem;
+    }
+    footer { margin-top: 32px; color: var(--muted); font-size: 0.85rem; text-align: center; }
+    code { color: #a5f3fc; background: rgba(34,211,238,0.1); padding: 1px 6px; border-radius: 5px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="arc" aria-hidden="true"></div>
+        <div>
+          <h1>J.A.R.V.I.S AI</h1>
+          <div class="sub">Local-first multi-agent macOS assistant · Coded and developed with Codex</div>
+        </div>
+      </div>
+      <div class="badges">
+        <span class="badge">v2.11.0 · Build 20261219.12</span>
+        <span class="badge">fast_mode: true</span>
+        <span class="badge ok">Tests: 15/15 + 7/7 OK</span>
+      </div>
+    </header>
+
+    <div class="links" id="repoLinks"></div>
+
+    <div class="card sim">
+      <h2>Interactive Model &amp; Reasoning-Effort Router Simulator</h2>
+      <p class="sub" style="margin-bottom:12px;">
+        Test how JARVIS AI routes commands across Tier 0 pre-LLM reflexes and local Ollama models to avoid unnecessary 12B RAM swaps on 16 GB Apple Silicon.
+      </p>
+      <div class="chips">
+        <span class="chip" onclick="runPreset('Hello Jarvis')">Hello Jarvis</span>
+        <span class="chip" onclick="runPreset('Explain it in Hindi')">Explain it in Hindi</span>
+        <span class="chip" onclick="runPreset('Analyze and compare React vs Vue architecture')">React vs Vue comparison</span>
+        <span class="chip" onclick="runPreset('Write a FastAPI endpoint with Pydantic validation')">Write FastAPI code</span>
+        <span class="chip" onclick="runPreset('Deep research synthesis on local LLM quantization')">Deep synthesis</span>
+        <span class="chip" onclick="runPreset('Search my semantic memory for resume notes')">Semantic memory</span>
+        <span class="chip" onclick="runPreset('Submit this external web form')">Approval gate</span>
+      </div>
+      <div class="sim-row">
+        <input id="promptInput" type="text" placeholder="Type a command to inspect JARVIS routing..." value="Analyze and compare React vs Vue architecture" />
+        <button onclick="simulate()">Route Command</button>
+      </div>
+      <div id="simOutput" class="result-box"></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="kpi">15 / 15</div>
+        <div class="kpi-label">Desktop backend tests passing (<code>app/backend/tests/test_jarvis.py</code>)</div>
+      </div>
+      <div class="card">
+        <div class="kpi">7 / 7</div>
+        <div class="kpi-label">Modular architecture tests passing (<code>jarvis-local-assistant/backend/tests</code>)</div>
+      </div>
+      <div class="card">
+        <div class="kpi">182 ms</div>
+        <div class="kpi-label">Verified Vite desktop UI production build (<code>npm run build</code>)</div>
+      </div>
+      <div class="card">
+        <div class="kpi">0.045 RMS</div>
+        <div class="kpi-label">Sustained voice barge-in threshold (180 ms hold · 450 ms echo guard)</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:24px;">
+      <h2>Active Model Stack &amp; Discipline</h2>
+      <table>
+        <thead>
+          <tr><th>Tier</th><th>Model / Path</th><th>Size</th><th>Workload &amp; Rationale</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Tier 0</td><td>Pre-LLM Reflexes</td><td>0 MB</td><td>Greetings, thanks, identity, language switches (&lt;35 ms turnaround).</td></tr>
+          <tr><td>Tier 1</td><td><code>qwen2.5:7b-instruct</code></td><td>4.7 GB</td><td>Warm main planner, fast voice chat, and quick comparisons (<code>fast_mode: true</code>).</td></tr>
+          <tr><td>Tier 2</td><td><code>qwen2.5-coder:7b</code></td><td>4.7 GB</td><td>Code generation, refactoring, debugging at 7B memory footprint.</td></tr>
+          <tr><td>Tier 3</td><td><code>gemma4:12b</code></td><td>7.7 GB</td><td>Deep multi-source synthesis when depth justifies swapping models.</td></tr>
+          <tr><td>Tier 4</td><td><code>nomic-embed-text:latest</code></td><td>274 MB</td><td>Local SQLite semantic vector embeddings and retrieval.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin-top:24px;">
+      <h2>Key Engineering Milestones (v2.1.0 → v2.11.0)</h2>
+      <table>
+        <thead>
+          <tr><th>Version</th><th>Milestone</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>v2.11.0</code></td><td>Milestone 1: Fast Voice Conversation Engine — sustained-RMS barge-in, sentence-by-sentence streaming TTS (English &amp; Devanagari), inline language continuation, greedy Whisper (<code>beam_size=1</code>).</td></tr>
+          <tr><td><code>v2.10.0</code></td><td>Live Persistent Neo-HUD Console &amp; Telemetry rail wired to <code>/health</code>, <code>/api/version</code>, <code>/api/agents/status</code>, <code>/api/skills</code>, <code>/api/admin/shortcuts</code>, and <code>/api/self/diagnose</code>.</td></tr>
+          <tr><td><code>v2.9.0</code></td><td>Obsidian-noir dark-cyan Neo-HUD Arc-Ring theme in <code>style.css</code>.</td></tr>
+          <tr><td><code>v2.8.0</code></td><td><code>VoiceLatencyTracker</code> telemetry and explicit <code>cloud / local / balanced</code> <code>VoiceSettings</code>.</td></tr>
+          <tr><td><code>v2.7.0</code></td><td><code>admin_router.py</code> pre-LLM compound splitter, SQLite shortcut cache, <code>AGENT_SEMAPHORE(8)</code> parallel dispatch, SSE delta streaming, MP3 phrase cache, <code>bump_version.py</code>.</td></tr>
+          <tr><td><code>v2.6.0</code></td><td>Modular 12-system architecture (<code>jarvis-local-assistant/</code>) and fast-mode comparison routing alignment.</td></tr>
+          <tr><td><code>v2.5.0</code></td><td>Always-Awake voice, <code>fast_mode: true</code>, hybrid <code>cloud_brain.py</code> adapter with automatic Ollama fallback.</td></tr>
+          <tr><td><code>v2.4.0</code></td><td><code>VERSION.json</code>, <code>CHANGELOG.md</code>, <code>GET /api/version</code>, approval-gated <code>remote_agent.py</code> form planning.</td></tr>
+          <tr><td><code>v2.1–2.3</code></td><td>Single self-contained bundle, central <code>paths.py</code>, launcher fallback, 5-point self-diagnostics.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <strong>Local-First Runtime Note:</strong> This live web page demonstrates the Neo-HUD design, verified metrics, release history, and routing logic. The full assistant (18 GB Ollama models, offline <code>faster-whisper</code> STT, macOS vision/app control, and Electron <code>JARVIS.app</code>) runs locally on macOS via <code>app/start_jarvis.command</code>.
+    </div>
+
+    <footer>
+      JARVIS AI · Coded and developed with Codex · Safety: SSRF-hardened HTTPS browsing, approval-gated form submission, no arbitrary LLM shell execution.
+    </footer>
+  </div>
+
+  <script>
+    (function renderLinks() {
+      const host = window.location.hostname || "";
+      const parts = window.location.pathname.split("/").filter(Boolean);
+      const user = host.endsWith(".github.io") ? host.replace(".github.io", "") : "";
+      const repo = parts[0] || "jarvis-ai";
+      if (!user) return;
+      const base = `https://github.com/${user}/${repo}`;
+      const items = [
+        ["GitHub Repo", base, true],
+        ["Release v2.11.0", `${base}/releases/tag/v2.11.0`, false],
+        ["AGENTS.md", `${base}/blob/main/AGENTS.md`, false],
+        ["Codex Evidence Pack", `${base}/blob/main/docs/CODEX_EVIDENCE_PACK.md`, false],
+        ["History & Architecture", `${base}/blob/main/docs/PROJECT_HISTORY_AND_ARCHITECTURE.md`, false]
+      ];
+      const container = document.getElementById("repoLinks");
+      container.innerHTML = items
+        .map(([label, href, primary]) => `<a class="btn${primary ? " primary" : ""}" href="${href}" target="_blank" rel="noopener">${label}</a>`)
+        .join("");
+    })();
+
+    function classify(text) {
+      const t = (text || "").trim().toLowerCase();
+      if (/^(hi|hello|hey|good morning|good evening|thanks|thank you)\b/.test(t) || /who are you/.test(t)) {
+        return {
+          tier: "Tier 0 — Pre-LLM Reflex",
+          model: "None (rule-based)",
+          latency: "< 35 ms",
+          agent: "admin_router.py",
+          safety: "Read-only instant reply",
+          reason: "Simple greeting/identity/thanks handled instantly without spending model compute."
+        };
+      }
+      if (/\b(in hindi|in english|switch to hindi|switch to english|hinglish)\b/.test(t)) {
+        return {
+          tier: "Tier 0 — Language Continuation",
+          model: "Session voice matcher",
+          latency: "< 35 ms",
+          agent: "app.py / VoiceAssistantBar.jsx",
+          safety: "Keeps UI in English; switches spoken language only",
+          reason: "Inline bilingual continuation switches English/Hindi/Hinglish without manual dropdowns."
+        };
+      }
+      if (/\b(submit|pay|purchase|delete all|send form)\b/.test(t)) {
+        return {
+          tier: "Safety Gate — Approval Required",
+          model: "qwen2.5:7b-instruct (plan only)",
+          latency: "Paused for approval",
+          agent: "remote_agent.py / safety_manager.py",
+          safety: "requires_approval_to_submit: true (awaiting_user_approval)",
+          reason: "External submissions and destructive actions never execute blindly."
+        };
+      }
+      if (/\b(memory|memories|recall|remember|notes|semantic)\b/.test(t)) {
+        return {
+          tier: "Tier 4 — Semantic Embeddings",
+          model: "nomic-embed-text:latest (274 MB)",
+          latency: "Fast local SQLite lookup",
+          agent: "semantic_memory.py / memory_store.py",
+          safety: "Local workspace SQLite only",
+          reason: "Tiny embedding model retrieves relevant context without loading a 12B model."
+        };
+      }
+      if (/\b(compare|vs\.?|versus|difference between|pros and cons)\b/.test(t)) {
+        return {
+          tier: "Tier 1 — Fast General (fast_mode)",
+          model: "qwen2.5:7b-instruct (4.7 GB)",
+          latency: "Fast (stays warm in RAM)",
+          agent: "coordinator.py / intent_router.py",
+          safety: "Local Ollama inference",
+          reason: "Comparison prompts stay on warm qwen2.5:7b-instruct in fast_mode instead of swapping to 12B."
+        };
+      }
+      if (/\b(write|code|function|fastapi|react|python|javascript|debug|refactor|bug|endpoint)\b/.test(t)) {
+        return {
+          tier: "Tier 2 — Specialist Coding",
+          model: "qwen2.5-coder:7b (4.7 GB)",
+          latency: "Same 7B memory footprint",
+          agent: "developer_agent.py",
+          safety: "Workspace-scoped files + syntax checks",
+          reason: "Dedicated coding model delivers stronger code accuracy without 12B memory overhead."
+        };
+      }
+      if (/\b(deep research|synthesis|synthesize|comprehensive report|quantization|multi-source)\b/.test(t)) {
+        return {
+          tier: "Tier 3 — Deep Synthesis",
+          model: "gemma4:12b (7.7 GB)",
+          latency: "Higher depth (model swap justified)",
+          agent: "research_agent.py + synthesis_agent.py",
+          safety: "SSRF-hardened HTTPS-only browsing",
+          reason: "Multi-source analytical synthesis warrants the heavier 12B model."
+        };
+      }
+      return {
+        tier: "Tier 1 — Fast General (Default)",
+        model: "qwen2.5:7b-instruct (4.7 GB)",
+        latency: "Fast SSE streaming",
+        agent: "coordinator.py (AGENT_SEMAPHORE(8))",
+        safety: "Guardrails via jarvis_guard.py",
+        reason: "Default warm model handles general commands with low turnaround latency."
+      };
+    }
+
+    function simulate() {
+      const q = document.getElementById("promptInput").value;
+      const r = classify(q);
+      document.getElementById("simOutput").innerHTML = `
+        <div class="kv">
+          <div class="k">Tier</div><div class="v">${r.tier}</div>
+          <div class="k">Selected Model</div><div class="v">${r.model}</div>
+          <div class="k">Latency Profile</div><div class="v">${r.latency}</div>
+          <div class="k">Agent Route</div><div class="v">${r.agent}</div>
+          <div class="k">Safety Policy</div><div class="v">${r.safety}</div>
+          <div class="k">Why</div><div class="v">${r.reason}</div>
+        </div>`;
+    }
+
+    function runPreset(text) {
+      document.getElementById("promptInput").value = text;
+      simulate();
+    }
+
+    simulate();
+  </script>
+</body>
+</html>
