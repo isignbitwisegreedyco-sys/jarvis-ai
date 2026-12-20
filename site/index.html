@@ -3,17 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JARVIS AI v2.11.0 — Neo-HUD Live Demo</title>
+  <title>JARVIS AI v2.11.0 — Live Cloud Assistant &amp; Neo-HUD Demo</title>
   <style>
     :root {
       --bg: #05090e;
-      --panel: rgba(9, 19, 28, 0.86);
+      --panel: rgba(9, 19, 28, 0.88);
       --border: rgba(34, 211, 238, 0.24);
       --cyan: #22d3ee;
       --cyan-soft: rgba(34, 211, 238, 0.14);
       --text: #e6f6ff;
       --muted: #8fb0c2;
       --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #f87171;
     }
     * { box-sizing: border-box; }
     body {
@@ -56,6 +58,8 @@
       white-space: nowrap;
     }
     .badge.ok { border-color: rgba(52, 211, 153, 0.4); background: rgba(52, 211, 153, 0.12); color: var(--ok); }
+    .badge.warn { border-color: rgba(251, 191, 36, 0.45); background: rgba(251, 191, 36, 0.12); color: var(--warn); }
+    .badge.err { border-color: rgba(248, 113, 113, 0.45); background: rgba(248, 113, 113, 0.12); color: var(--err); }
     .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
     .btn {
       text-decoration: none; font-size: 0.88rem; font-weight: 600;
@@ -69,26 +73,83 @@
       background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
       padding: 18px 20px;
     }
-    .card h2 { margin: 0 0 10px; font-size: 1.05rem; color: var(--cyan); }
+    .card h2 { margin: 0 0 8px; font-size: 1.08rem; color: var(--cyan); }
+    .section-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 10px;
+    }
     .sim { margin-top: 24px; }
-    .sim-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-    input[type="text"] {
-      flex: 1 1 280px; background: #07131d; color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; font-size: 0.95rem;
+    .controls-row {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px;
+    }
+    select, input[type="text"], input[type="password"] {
+      background: #07131d; color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.9rem;
       outline: none;
     }
-    input[type="text"]:focus { border-color: var(--cyan); }
+    select:focus, input[type="text"]:focus, input[type="password"]:focus { border-color: var(--cyan); }
+    input[type="text"].grow { flex: 1 1 260px; padding: 11px 14px; font-size: 0.95rem; }
+    input[type="password"].key-input { flex: 1 1 220px; }
+    .sim-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
     button {
       cursor: pointer; font-weight: 600; font-size: 0.9rem;
-      padding: 10px 16px; border-radius: 10px; border: 1px solid var(--cyan);
-      background: rgba(34, 211, 238, 0.2); color: var(--text);
+      padding: 10px 15px; border-radius: 10px; border: 1px solid var(--cyan);
+      background: rgba(34, 211, 238, 0.2); color: var(--text); transition: 0.15s;
     }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    button:hover:not(:disabled) { background: rgba(34, 211, 238, 0.3); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.ghost {
+      border-color: var(--border); background: #081520; color: var(--muted); font-size: 0.84rem;
+      padding: 8px 12px;
+    }
+    button.ghost.active { border-color: var(--cyan); color: var(--cyan); background: var(--cyan-soft); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .chip {
       cursor: pointer; font-size: 0.8rem; padding: 5px 10px; border-radius: 999px;
       border: 1px solid var(--border); background: #081520; color: var(--muted);
     }
     .chip:hover { color: var(--cyan); border-color: var(--cyan); }
+    .chat-box {
+      border: 1px solid var(--border); background: #061019; border-radius: 12px;
+      padding: 14px; max-height: 410px; overflow-y: auto; margin-bottom: 12px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .msg {
+      padding: 11px 14px; border-radius: 12px; font-size: 0.93rem;
+      white-space: pre-wrap; word-wrap: break-word; max-width: 90%;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: rgba(34, 211, 238, 0.16);
+      border: 1px solid rgba(34, 211, 238, 0.4);
+    }
+    .msg.assistant {
+      align-self: flex-start;
+      background: rgba(15, 31, 44, 0.9);
+      border: 1px solid rgba(143, 176, 194, 0.22);
+    }
+    .msg.gate {
+      align-self: flex-start;
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+    .msg-meta {
+      margin-top: 7px; font-size: 0.74rem; color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .msg-meta span {
+      background: rgba(34, 211, 238, 0.08); border: 1px solid rgba(34, 211, 238, 0.18);
+      padding: 1px 6px; border-radius: 5px;
+    }
+    .key-bar {
+      display: none; flex-wrap: wrap; gap: 8px; align-items: center;
+      padding: 10px 12px; border-radius: 10px; margin-bottom: 12px;
+      border: 1px dashed var(--border); background: rgba(7, 19, 29, 0.7);
+      font-size: 0.82rem; color: var(--muted);
+    }
+    .key-bar.show { display: flex; }
     .result-box {
       border: 1px solid var(--border); background: #061019; border-radius: 12px; padding: 14px 16px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.86rem;
@@ -108,6 +169,10 @@
     }
     footer { margin-top: 32px; color: var(--muted); font-size: 0.85rem; text-align: center; }
     code { color: #a5f3fc; background: rgba(34,211,238,0.1); padding: 1px 6px; border-radius: 5px; }
+    @media (max-width: 600px) {
+      .kv { grid-template-columns: 1fr; }
+      .msg { max-width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -117,22 +182,71 @@
         <div class="arc" aria-hidden="true"></div>
         <div>
           <h1>J.A.R.V.I.S AI</h1>
-          <div class="sub">Local-first multi-agent macOS assistant · Coded and developed with Codex</div>
+          <div class="sub">System-level AI assistant (not an AI model) · Main skill: assisting with your system · Coded with Codex</div>
         </div>
       </div>
       <div class="badges">
         <span class="badge">v2.11.0 · Build 20261219.12</span>
-        <span class="badge">fast_mode: true</span>
+        <span class="badge">Live Cloud Engine</span>
         <span class="badge ok">Tests: 15/15 + 7/7 OK</span>
       </div>
     </header>
 
     <div class="links" id="repoLinks"></div>
 
+    <!-- LIVE CLOUD MODEL CONSOLE -->
+    <div class="card sim">
+      <div class="section-head">
+        <div>
+          <h2 style="margin:0;">Live Cloud AI Assistant Console</h2>
+          <div class="sub">Chat directly with a live cloud model online as JARVIS AI — no install required. Tier 0 reflexes respond in &lt;35 ms; deeper prompts go to the active cloud model.</div>
+        </div>
+        <span id="cloudStatus" class="badge ok">Ready · Cloud Live</span>
+      </div>
+
+      <div class="controls-row">
+        <label for="providerSelect" class="sub" style="margin:0;">Cloud Engine:</label>
+        <select id="providerSelect" onchange="onProviderChange()">
+          <option value="pollinations">Pollinations Cloud (Free · No API Key)</option>
+          <option value="gemini">Google Gemini API (BYO Key · gemini-2.0-flash)</option>
+          <option value="groq">Groq Cloud (BYO Key · llama-3.3-70b-versatile)</option>
+          <option value="openai">OpenAI API (BYO Key · gpt-4o-mini)</option>
+          <option value="openrouter">OpenRouter (BYO Key · free/auto)</option>
+        </select>
+        <button class="ghost" id="ttsToggle" onclick="toggleTTS()">Speak Replies: Off</button>
+        <button class="ghost" onclick="clearChat()">Clear Chat</button>
+      </div>
+
+      <div class="key-bar" id="keyBar">
+        <span>API Key (stored only in your browser <code>localStorage</code>, never sent anywhere except the selected provider):</span>
+        <input id="apiKeyInput" type="password" class="key-input" placeholder="Paste your API key..." />
+        <button class="ghost" onclick="saveKey()">Save Key</button>
+        <button class="ghost" onclick="forgetKey()">Forget</button>
+      </div>
+
+      <div class="chips">
+        <span class="chip" onclick="sendPreset('Who are you and what is your main skill?')">Who are you?</span>
+        <span class="chip" onclick="sendPreset('Compare React vs Vue in 4 bullet points')">Compare React vs Vue</span>
+        <span class="chip" onclick="sendPreset('Write a FastAPI /health endpoint in Python')">FastAPI code</span>
+        <span class="chip" onclick="sendPreset('Hindi mein batao JARVIS kya karta hai')">Ask in Hindi</span>
+        <span class="chip" onclick="sendPreset('How do I organize my macOS Downloads folder automatically?')">System workflow</span>
+        <span class="chip" onclick="sendPreset('Submit this external web form')">Test approval gate</span>
+      </div>
+
+      <div id="chatBox" class="chat-box" aria-live="polite"></div>
+
+      <div class="sim-row" style="margin-bottom:0;">
+        <input id="chatInput" type="text" class="grow" placeholder="Ask JARVIS anything live (English, Hindi, or Hinglish)..." onkeydown="if(event.key==='Enter'){sendMessage();}" />
+        <button class="ghost" id="micBtn" onclick="toggleMic()" title="Voice input (browser SpeechRecognition)">Mic</button>
+        <button id="sendBtn" onclick="sendMessage()">Send</button>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE ROUTER SIMULATOR -->
     <div class="card sim">
       <h2>Interactive Model &amp; Reasoning-Effort Router Simulator</h2>
       <p class="sub" style="margin-bottom:12px;">
-        Test how JARVIS AI routes commands across Tier 0 pre-LLM reflexes and local Ollama models to avoid unnecessary 12B RAM swaps on 16 GB Apple Silicon.
+        Inspect how JARVIS AI routes commands across Tier 0 pre-LLM reflexes and local Ollama models to avoid unnecessary 12B RAM swaps on 16 GB Apple Silicon.
       </p>
       <div class="chips">
         <span class="chip" onclick="runPreset('Hello Jarvis')">Hello Jarvis</span>
@@ -144,7 +258,7 @@
         <span class="chip" onclick="runPreset('Submit this external web form')">Approval gate</span>
       </div>
       <div class="sim-row">
-        <input id="promptInput" type="text" placeholder="Type a command to inspect JARVIS routing..." value="Analyze and compare React vs Vue architecture" />
+        <input id="promptInput" type="text" class="grow" placeholder="Type a command to inspect JARVIS routing..." value="Analyze and compare React vs Vue architecture" />
         <button onclick="simulate()">Route Command</button>
       </div>
       <div id="simOutput" class="result-box"></div>
@@ -181,6 +295,7 @@
           <tr><td>Tier 2</td><td><code>qwen2.5-coder:7b</code></td><td>4.7 GB</td><td>Code generation, refactoring, debugging at 7B memory footprint.</td></tr>
           <tr><td>Tier 3</td><td><code>gemma4:12b</code></td><td>7.7 GB</td><td>Deep multi-source synthesis when depth justifies swapping models.</td></tr>
           <tr><td>Tier 4</td><td><code>nomic-embed-text:latest</code></td><td>274 MB</td><td>Local SQLite semantic vector embeddings and retrieval.</td></tr>
+          <tr><td>Cloud Web</td><td>Pollinations / Gemini / Groq / OpenAI / OpenRouter</td><td>0 MB local</td><td>Live browser cloud inference so anyone can test JARVIS online instantly.</td></tr>
         </tbody>
       </table>
     </div>
@@ -206,7 +321,7 @@
     </div>
 
     <div class="note">
-      <strong>Local-First Runtime Note:</strong> This live web page demonstrates the Neo-HUD design, verified metrics, release history, and routing logic. The full assistant (18 GB Ollama models, offline <code>faster-whisper</code> STT, macOS vision/app control, and Electron <code>JARVIS.app</code>) runs locally on macOS via <code>app/start_jarvis.command</code>.
+      <strong>Hybrid Cloud + Local-First Note:</strong> The Live Cloud Console above runs online in your browser using a real cloud LLM endpoint (defaulting to keyless Pollinations Cloud, with optional BYO Gemini/Groq/OpenAI/OpenRouter keys stored only in your browser). The full desktop assistant with offline Ollama models, local <code>faster-whisper</code> STT, macOS vision/app control, and Electron <code>JARVIS.app</code> runs locally on macOS via <code>app/start_jarvis.command</code>.
     </div>
 
     <footer>
@@ -215,6 +330,17 @@
   </div>
 
   <script>
+    const SYSTEM_PROMPT = [
+      "You are JARVIS AI, a system-level AI assistant coded and developed with Codex.",
+      "Important identity rule: You are NOT an AI model yourself. You are a system-level AI assistant whose main skill is assisting with and operating the user's computer/system by coordinating tools, safety checks, memory, and interchangeable AI model engines behind the scenes (local Ollama models like qwen2.5:7b-instruct, qwen2.5-coder:7b, gemma4:12b, nomic-embed-text, or cloud engines).",
+      "On this live web demo, you are running via a cloud model engine so visitors can test your reasoning and assistant responses directly online without installing anything. Be concise, practical, and direct. Match the user's language (English, Hindi, or Hinglish)."
+    ].join(" ");
+
+    const chatHistory = [];
+    let speakReplies = false;
+    let recognition = null;
+    let listening = false;
+
     (function renderLinks() {
       const host = window.location.hostname || "";
       const parts = window.location.pathname.split("/").filter(Boolean);
@@ -229,11 +355,264 @@
         ["Codex Evidence Pack", `${base}/blob/main/docs/CODEX_EVIDENCE_PACK.md`, false],
         ["History & Architecture", `${base}/blob/main/docs/PROJECT_HISTORY_AND_ARCHITECTURE.md`, false]
       ];
-      const container = document.getElementById("repoLinks");
-      container.innerHTML = items
+      document.getElementById("repoLinks").innerHTML = items
         .map(([label, href, primary]) => `<a class="btn${primary ? " primary" : ""}" href="${href}" target="_blank" rel="noopener">${label}</a>`)
         .join("");
     })();
+
+    function setStatus(text, kind) {
+      const el = document.getElementById("cloudStatus");
+      el.textContent = text;
+      el.className = "badge" + (kind ? " " + kind : "");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function appendMessage(role, text, metaItems = []) {
+      const box = document.getElementById("chatBox");
+      const div = document.createElement("div");
+      div.className = "msg " + role;
+      let html = `<div>${escapeHtml(text)}</div>`;
+      if (metaItems.length) {
+        html += `<div class="msg-meta">${metaItems.map(m => `<span>${escapeHtml(m)}</span>`).join("")}</div>`;
+      }
+      div.innerHTML = html;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function storageKeyName(provider) {
+      return `jarvis_web_key_${provider}`;
+    }
+
+    function onProviderChange() {
+      const p = document.getElementById("providerSelect").value;
+      const bar = document.getElementById("keyBar");
+      const inp = document.getElementById("apiKeyInput");
+      if (p === "pollinations") {
+        bar.classList.remove("show");
+        setStatus("Ready · Cloud Live (No Key)", "ok");
+      } else {
+        bar.classList.add("show");
+        const saved = localStorage.getItem(storageKeyName(p)) || "";
+        inp.value = saved;
+        setStatus(saved ? `Ready · ${p} key saved` : `Enter ${p} API key`, saved ? "ok" : "warn");
+      }
+    }
+
+    function saveKey() {
+      const p = document.getElementById("providerSelect").value;
+      const v = document.getElementById("apiKeyInput").value.trim();
+      if (!v) return;
+      localStorage.setItem(storageKeyName(p), v);
+      setStatus(`Saved · ${p} key in browser`, "ok");
+    }
+
+    function forgetKey() {
+      const p = document.getElementById("providerSelect").value;
+      localStorage.removeItem(storageKeyName(p));
+      document.getElementById("apiKeyInput").value = "";
+      setStatus(`Key removed · ${p}`, "warn");
+    }
+
+    function toggleTTS() {
+      speakReplies = !speakReplies;
+      const btn = document.getElementById("ttsToggle");
+      btn.textContent = `Speak Replies: ${speakReplies ? "On" : "Off"}`;
+      btn.classList.toggle("active", speakReplies);
+    }
+
+    function speakText(text) {
+      if (!speakReplies || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text.slice(0, 420));
+        u.lang = /[\u0900-\u097F]/.test(text) ? "hi-IN" : "en-US";
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
+    function toggleMic() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        appendMessage("assistant", "Browser SpeechRecognition is not available in this browser. Type your prompt or try Microsoft Edge/Chrome.", ["Voice Input", "Unavailable"]);
+        return;
+      }
+      const btn = document.getElementById("micBtn");
+      if (listening && recognition) {
+        recognition.stop();
+        return;
+      }
+      recognition = new SR();
+      recognition.lang = "en-IN";
+      recognition.interimResults = false;
+      recognition.onstart = () => {
+        listening = true;
+        btn.classList.add("active");
+        btn.textContent = "Listening...";
+      };
+      recognition.onresult = (ev) => {
+        const transcript = ev.results?.[0]?.[0]?.transcript || "";
+        if (transcript) {
+          document.getElementById("chatInput").value = transcript;
+          sendMessage();
+        }
+      };
+      recognition.onend = () => {
+        listening = false;
+        btn.classList.remove("active");
+        btn.textContent = "Mic";
+      };
+      recognition.onerror = () => {
+        listening = false;
+        btn.classList.remove("active");
+        btn.textContent = "Mic";
+      };
+      recognition.start();
+    }
+
+    function clearChat() {
+      chatHistory.length = 0;
+      document.getElementById("chatBox").innerHTML = "";
+      appendMessage(
+        "assistant",
+        "JARVIS AI online. I'm a system-level AI assistant (not an AI model) running on a live cloud engine for this web demo. Ask me anything in English, Hindi, or Hinglish.",
+        ["System Ready", "Cloud Live"]
+      );
+    }
+
+    function sendPreset(text) {
+      document.getElementById("chatInput").value = text;
+      sendMessage();
+    }
+
+    function tryLocalReflex(text) {
+      const t = text.trim().toLowerCase();
+      if (/\b(submit|pay|purchase|delete all|send form|wire money)\b/.test(t)) {
+        return {
+          role: "gate",
+          reply: "Safety gate triggered: external submissions, payments, and destructive actions are paused in JARVIS AI (`requires_approval_to_submit: true`). No action was executed. In the macOS desktop build, you review the planned fields and explicitly approve before anything runs.",
+          meta: ["Safety Gate", "awaiting_user_approval", "0 ms"]
+        };
+      }
+      if (/^(hi|hello|hey|namaste)\b[!. ]*$/i.test(t)) {
+        return {
+          role: "assistant",
+          reply: "Hello! I'm JARVIS AI — a system-level AI assistant (not an AI model) built to assist with and operate your system. This web console is connected to a live cloud model engine for deeper questions. How can I help?",
+          meta: ["Tier 0 Reflex", "Pre-LLM", "< 5 ms"]
+        };
+      }
+      return null;
+    }
+
+    async function callCloudModel(userText) {
+      const provider = document.getElementById("providerSelect").value;
+      const messages = [{ role: "system", content: SYSTEM_PROMPT }, ...chatHistory.slice(-6), { role: "user", content: userText }];
+
+      if (provider === "pollinations") {
+        // Primary: OpenAI-compatible POST endpoint
+        try {
+          const resp = await fetch("https://text.pollinations.ai/openai", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ model: "openai", messages, temperature: 0.6 })
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            const content = data?.choices?.[0]?.message?.content;
+            if (content) return { text: content.trim(), engine: "Pollinations Cloud", model: data.model || "openai" };
+          }
+        } catch (_) {}
+
+        // Fallback: simple GET endpoint on Pollinations
+        const prompt = `${SYSTEM_PROMPT}\n\nUser: ${userText}\nJARVIS:`;
+        const resp2 = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`);
+        if (!resp2.ok) throw new Error(`Pollinations returned HTTP ${resp2.status}`);
+        const text2 = await resp2.text();
+        if (!text2.trim()) throw new Error("Empty response from Pollinations Cloud");
+        return { text: text2.trim(), engine: "Pollinations Cloud", model: "default" };
+      }
+
+      const key = (document.getElementById("apiKeyInput").value.trim() || localStorage.getItem(storageKeyName(provider)) || "");
+      if (!key) throw new Error(`Please enter your ${provider} API key above.`);
+
+      if (provider === "gemini") {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`;
+        const resp = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
+            contents: [{ role: "user", parts: [{ text: userText }] }]
+          })
+        });
+        if (!resp.ok) throw new Error(`Gemini API HTTP ${resp.status}`);
+        const data = await resp.json();
+        const content = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!content) throw new Error("No text returned from Gemini API");
+        return { text: content.trim(), engine: "Google Gemini API", model: "gemini-2.0-flash" };
+      }
+
+      const cfg = {
+        groq: { url: "https://api.groq.com/openai/v1/chat/completions", model: "llama-3.3-70b-versatile", label: "Groq Cloud" },
+        openai: { url: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini", label: "OpenAI API" },
+        openrouter: { url: "https://openrouter.ai/api/v1/chat/completions", model: "openrouter/auto", label: "OpenRouter" }
+      }[provider];
+
+      const resp = await fetch(cfg.url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${key}`
+        },
+        body: JSON.stringify({ model: cfg.model, messages, temperature: 0.6 })
+      });
+      if (!resp.ok) throw new Error(`${cfg.label} HTTP ${resp.status}`);
+      const data = await resp.json();
+      const content = data?.choices?.[0]?.message?.content;
+      if (!content) throw new Error(`No text returned from ${cfg.label}`);
+      return { text: content.trim(), engine: cfg.label, model: data.model || cfg.model };
+    }
+
+    async function sendMessage() {
+      const inp = document.getElementById("chatInput");
+      const btn = document.getElementById("sendBtn");
+      const text = inp.value.trim();
+      if (!text) return;
+
+      inp.value = "";
+      appendMessage("user", text);
+
+      const route = classify(text);
+      const reflex = tryLocalReflex(text);
+      if (reflex) {
+        appendMessage(reflex.role, reflex.reply, reflex.meta);
+        if (reflex.role === "assistant") speakText(reflex.reply);
+        return;
+      }
+
+      btn.disabled = true;
+      setStatus("Cloud model thinking...", "warn");
+      const t0 = performance.now();
+
+      try {
+        const res = await callCloudModel(text);
+        const ms = Math.round(performance.now() - t0);
+        chatHistory.push({ role: "user", content: text }, { role: "assistant", content: res.text });
+        appendMessage("assistant", res.text, [res.engine, res.model, route.tier.split("—")[0].trim(), `${ms} ms`]);
+        setStatus(`Connected · ${res.engine}`, "ok");
+        speakText(res.text);
+      } catch (err) {
+        const ms = Math.round(performance.now() - t0);
+        const fallbackNote = `Cloud endpoint error (${err.message}).\n\nFallback router classification:\n• Tier: ${route.tier}\n• Local desktop model: ${route.model}\n• Agent: ${route.agent}\n• Safety: ${route.safety}\n\nTip: You can retry in a moment or select Gemini / Groq / OpenAI / OpenRouter with your own free-tier API key (stored only in your browser).`;
+        appendMessage("gate", fallbackNote, ["Cloud Unavailable", "Router Fallback", `${ms} ms`]);
+        setStatus("Cloud unavailable — retry or BYO key", "err");
+      } finally {
+        btn.disabled = false;
+      }
+    }
 
     function classify(text) {
       const t = (text || "").trim().toLowerCase();
@@ -247,7 +626,7 @@
           reason: "Simple greeting/identity/thanks handled instantly without spending model compute."
         };
       }
-      if (/\b(in hindi|in english|switch to hindi|switch to english|hinglish)\b/.test(t)) {
+      if (/\b(in hindi|in english|switch to hindi|switch to english|hinglish|hindi mein)\b/.test(t)) {
         return {
           tier: "Tier 0 — Language Continuation",
           model: "Session voice matcher",
@@ -336,7 +715,9 @@
       simulate();
     }
 
+    clearChat();
     simulate();
+    onProviderChange();
   </script>
 </body>
 </html>
